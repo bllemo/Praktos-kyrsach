@@ -28,10 +28,11 @@ class GameVaultSeeder extends Seeder
 
         foreach ($items as [$name, $genre, $description, $price, $min, $max, $time, $age, $difficulty, $image]) {
             $category = Category::firstOrCreate(['name' => $genre]);
-            Product::firstOrCreate(['name' => $name], [
+            Product::withTrashed()->firstOrCreate(['name' => $name], [
                 'category_id' => $category->id, 'description' => $description, 'price' => $price * 100,
                 'stock' => 12, 'min_players' => $min, 'max_players' => $max, 'play_time' => $time,
-                'age' => $age, 'difficulty' => $difficulty, 'image' => $image ? 'img/games-imgs/'.$image : null,
+                'age' => $age, 'difficulty' => $difficulty,
+                'image' => $image === 'glim.png' ? 'img/games-imgs/glim.png' : 'img/games-imgs/slider.png',
             ]);
         }
 

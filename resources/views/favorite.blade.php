@@ -2,7 +2,7 @@
 @section('title', 'Избранное')
 @section('style', 'favorite')
 @section('content')
-<section class="workspace">
+<section class="workspace favorite-page">
     <div class="breadcrumbs"><a href="{{ route('home') }}">Главная</a> » Избранное</div>
     <h1>Избранное</h1>
     <div class="games-grid">

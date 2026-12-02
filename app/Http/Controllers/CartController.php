@@ -14,7 +14,7 @@ class CartController extends Controller
     public function index(Request $request, Cart $cart, Checkout $checkout)
     {
         $quantities = $cart->quantities($request);
-        $products = Product::whereKey($quantities->keys()->all())->with('category')->orderBy('id')->get();
+        $products = Product::withTrashed()->whereKey($quantities->keys()->all())->with('category')->orderBy('id')->get();
         $open = $request->user()?->role === 'customer' && ($request->boolean('checkout') || session()->hasOldInput('checkout_key'));
         $quote = null;
         $quoteError = null;
@@ -28,6 +28,7 @@ class CartController extends Controller
 
         return view('cart', [
             'products' => $products, 'quantities' => $quantities, 'open' => $open,
+            'favoriteIds' => $request->user()?->favoriteProductIds() ?? [],
             'subtotal' => $products->sum(fn ($product) => $product->price * $quantities[$product->id]),
             'checkoutKey' => (string) Str::uuid(), 'quote' => $quote, 'quoteError' => $quoteError,
         ]);

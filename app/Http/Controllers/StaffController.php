@@ -38,7 +38,9 @@ class StaffController extends Controller
         $data = $request->validate(['body' => 'required|string|max:2000']);
         Mail::raw($data['body'], fn ($message) => $message->to($order->user->email)->subject('GameVault · заказ №'.$order->id));
 
-        return back()->with('status', 'Сообщение передано в почтовый канал.');
+        return back()->with('status', config('mail.default') === 'log'
+            ? 'Локальный режим. Письмо записано в журнал GameVault.'
+            : 'Письмо передано почтовому серверу.');
     }
 
     public function catalog(Request $request)
@@ -59,7 +61,7 @@ class StaffController extends Controller
             'stock' => 'required|integer|between:0,1000000', 'min_players' => 'required|integer|between:1,100',
             'max_players' => 'required|integer|gte:min_players|max:100', 'play_time' => 'required|integer|between:1,1440',
             'age' => 'required|integer|between:0,99', 'difficulty' => 'required|integer|between:1,5',
-            'image' => ['nullable', 'string', 'max:255', 'regex:~^img/(?:[a-zA-Z0-9_-]+/)*[a-zA-Z0-9_-]+\.(?:png|jpe?g|webp)$~iD'],
+            'image' => ['required', Rule::in(array_keys(Product::COVERS))],
             'is_active' => 'required|boolean',
         ]);
         $data['price'] = (int) round($data['price_rubles'] * 100);
@@ -67,6 +69,13 @@ class StaffController extends Controller
         $product->fill($data)->save();
 
         return redirect()->route('staff.catalog')->with('status', 'Карточка сохранена.');
+    }
+
+    public function deleteProduct(Product $product)
+    {
+        $product->delete();
+
+        return redirect()->route('staff.catalog')->with('status', 'Карточка удалена из каталога.');
     }
 
     public function category(Request $request)

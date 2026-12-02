@@ -21,12 +21,29 @@
                 @foreach (['stock'=>['Остаток',0,1000000],'min_players'=>['Игроков от',1,100],'max_players'=>['Игроков до',1,100],'play_time'=>['Время (мин)',1,1440],'age'=>['Возраст',0,99],'difficulty'=>['Сложность',1,5]] as $field=>[$label,$min,$max])
                     <label>{{ $label }} <input name="{{ $field }}" type="number" value="{{ old($field, $selection->{$field} ?? $min) }}" min="{{ $min }}" max="{{ $max }}" required></label>
                 @endforeach
-                <label>Путь изображения в public <input name="image" value="{{ old('image', $selection->image) }}" placeholder="img/games-imgs/game.png" maxlength="255"></label>
+                <label>Изображение
+                    <select name="image" required>
+                        @foreach (\App\Models\Product::COVERS as $path => $label)
+                            <option value="{{ $path }}" @selected(old('image', $selection->cover()) === $path)>{{ $label }}</option>
+                        @endforeach
+                    </select>
+                </label>
                 <input type="hidden" name="is_active" value="0">
                 <label class="inline-field"><input type="checkbox" name="is_active" value="1" @checked(old('is_active', $selection->is_active ?? true))> Показывать в каталоге</label>
                 <button class="store-btn">Сохранить карточку</button>
             </form>
-            @if ($selection->exists)<p><a href="{{ route('staff.catalog') }}">Открыть форму новой игры</a></p>@endif
+            @if ($selection->exists)
+                <p><a href="{{ route('staff.catalog') }}">Открыть форму новой игры</a></p>
+                <details class="delete-card">
+                    <summary>Удалить карточку</summary>
+                    <p>Покупатели перестанут видеть карточку. Оформленные заказы сохранятся.</p>
+                    <form method="post" action="{{ route('staff.product.delete', $selection) }}">
+                        @csrf
+                        @method('DELETE')
+                        <button class="store-btn">Подтвердить удаление</button>
+                    </form>
+                </details>
+            @endif
         </div>
         <div class="panel">
             <h2>Игры</h2>

@@ -37,6 +37,31 @@ button:disabled { cursor: default; opacity: .58; }
 .game-info h3 { overflow-wrap: anywhere; }
 .card-action button { width: 100%; }
 .game-uptop > form, .game-uptop > a { flex-shrink: 0; }
+.game-image-new, .cart-item .item-image { background: white; }
+.game-image-new a, .game-image-new .card-image { display: block; width: 100%; height: 100%; }
+.game-image-new .card-image, .cart-item .item-images { object-fit: contain; }
+.game-uptop .age-rating { padding: .18rem .4rem; border-radius: .3rem; background: #fff; }
+.game-uptop .favorite-btn, .buy-buttons .add-to-favorites, .cart-item .cart-favorite-btn, .cart-item .cart-remove-btn {
+    display: inline-grid; place-items: center; padding: 0; width: 44px; height: 44px; border-radius: .45rem;
+}
+.game-uptop .favorite-btn { background: #fff; }
+.buy-buttons .add-to-favorites { width: 54px; height: 48px; }
+.favorite-btn .heart-icon, .add-to-favorites .heart-icon, .cart-favorite-btn .heart-icon { width: 26px; height: 26px; }
+.favorite-page .games-grid { grid-template-columns: repeat(auto-fill, minmax(min(100%, 265px), 1fr)); }
+.card-action.in-cart { display: grid; gap: .4rem; }
+.card-quantity { display: grid; grid-template-columns: 2rem 1fr 2rem; align-items: center; gap: .4rem; text-align: center; }
+.cart-adjust, .cart-clear {
+    min-height: 2rem; padding: .1rem .25rem; border: 1px solid #aa474c; border-radius: .4rem;
+    background: #2b2530; color: #fff; cursor: pointer; font: inherit;
+}
+.cart-adjust:hover, .cart-clear:hover { background: #503039; }
+.cart-clear { font-size: .85rem; }
+.cart-item .icon-actions { display: flex; justify-content: flex-end; gap: .25rem; }
+.empty-cart { padding-block: 1rem; }
+.empty-cart a, .review-link { color: #ffd1d6; text-decoration: underline; }
+.review-feedback { margin-bottom: 1rem; color: #f9d1d1; }
+.review-text { white-space: pre-wrap; overflow-wrap: anywhere; }
+.reviews-section { scroll-margin-top: 1rem; }
 .product-info .buy-buttons { flex-wrap: wrap; }
 .product-header > *, .product-info .info-item { min-width: 0; }
 .product-header .product-image img { width: min(100%, 580px); object-fit: contain; }
@@ -50,6 +75,17 @@ button:disabled { cursor: default; opacity: .58; }
 .order-card > *, .staff-order > * { margin-bottom: .65rem; }
 .order-card .order-status { display: inline-flex; padding: .25rem .5rem; border-radius: .4rem; background: #373947; }
 .profile-header, .user-stats, .checkout-title { flex-wrap: wrap; }
+.profile-actions { display: flex; align-items: center; justify-content: flex-end; flex-wrap: wrap; gap: .75rem; margin-left: auto; }
+.profile-actions .user-stats { margin: 0; }
+.about-page { width: min(1200px, calc(100% - 32px)); height: auto; margin: 1.5rem auto 3rem; }
+.about-page > h1 { margin-bottom: 1rem; }
+.about-page .stores-container { grid-template-columns: repeat(2, minmax(0, 1fr)); align-items: center; gap: clamp(1rem, 3vw, 2rem); }
+.about-page .stores-info { margin: 0; }
+.about-page .map-img { border-radius: .6rem; }
+.error-container .error-code { font-size: clamp(5rem, 12vw, 10rem); line-height: 1; }
+.error-container .error-message { font-size: clamp(1.3rem, 5vw, 2.5rem); margin: .75rem 0 1.1rem; }
+.delete-card summary { color: #ffd1d6; cursor: pointer; }
+.delete-card p { margin: .6rem 0; }
 .checkout-dialog {
     position: fixed; inset: 0; width: min(100% - 24px, 530px); max-height: calc(100% - 24px);
     margin: auto; padding: clamp(1rem, 4vw, 1.75rem); overflow: auto;
@@ -70,6 +106,8 @@ button:disabled { cursor: default; opacity: .58; }
     .header .search-box { order: 2; display: flex; flex: 1 0 100%; max-width: none; margin: 0; }
     .staff-link { font-size: .75rem; }
     .account-page .form-row { display: grid; grid-template-columns: minmax(0, 1fr); }
+    .profile-actions { margin: 0; justify-content: center; }
+    .about-page .stores-container { grid-template-columns: minmax(0, 1fr); }
 }
 @media (max-width: 520px) {
     .cart-item { flex-wrap: wrap; }

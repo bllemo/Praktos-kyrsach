@@ -1,7 +1,7 @@
 <article class="game-card-new">
     <div class="image-section">
         <div class="game-image-new">
-            <a href="{{ route('item', $product) }}"><img class="card-image" src="{{ asset($product->image ?: 'img/img-placeholder.png') }}" alt="{{ $product->name }}" loading="lazy"></a>
+            <a href="{{ route('item', $product) }}"><img class="card-image" src="{{ asset($product->cover()) }}" alt="{{ $product->name }}" loading="lazy"></a>
         </div>
         <div class="game-uptop">
             <p class="age-rating">{{ $product->age }}+</p>

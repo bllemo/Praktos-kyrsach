@@ -13,30 +13,35 @@
             @forelse ($products as $product)
                 @php($quantity = $quantities[$product->id])
                 <article class="cart-item">
-                    <div class="item-image"><img src="{{ asset($product->image ?: 'img/img-placeholder.png') }}" class="item-images" alt=""></div>
+                    <div class="item-image"><img src="{{ asset($product->cover()) }}" class="item-images" alt=""></div>
                     <div class="item-details">
-                        <h3>@if ($product->is_active)<a href="{{ route('item', $product) }}">{{ $product->name }}</a>@else{{ $product->name }}@endif</h3>
+                        <h3>@if ($product->is_active && !$product->trashed())<a href="{{ route('item', $product) }}">{{ $product->name }}</a>@else{{ $product->name }}@endif</h3>
                         <div class="item-tags"><p class="tag">{{ $product->category->name }}</p></div>
-                        @if (!$product->is_active || $quantity > $product->stock)
+                        @if (!$product->is_active || $product->trashed() || $quantity > $product->stock)
                             <p>Позиция недоступна в выбранном количестве.</p>
                         @endif
                         <form class="quantity-controls" method="post" action="{{ route('cart.change', $product) }}">
                             @csrf
                             <button class="qty-btn" name="action" value="minus" aria-label="Уменьшить количество">−</button>
                             <span>{{ $quantity }}</span>
-                            <button class="qty-btn" name="action" value="add" aria-label="Увеличить количество" @disabled(!$product->is_active || $quantity >= min($product->stock, 99))>+</button>
+                            <button class="qty-btn" name="action" value="add" aria-label="Увеличить количество" @disabled(!$product->is_active || $product->trashed() || $quantity >= min($product->stock, \App\Services\Cart::MAX_QUANTITY))>+</button>
                         </form>
                     </div>
                     <div class="item-actions">
-                        <form method="post" action="{{ route('cart.change', $product) }}">
-                            @csrf
-                            <button class="cart-remove-btn" name="action" value="remove" aria-label="Удалить из корзины"><img src="{{ asset('img/trash.svg') }}" class="item-icon" alt=""></button>
-                        </form>
+                        <div class="icon-actions">
+                            @if ($product->is_active && !$product->trashed())
+                                @include('partials.favorite-button', ['class' => 'cart-favorite-btn'])
+                            @endif
+                            <form method="post" action="{{ route('cart.change', $product) }}">
+                                @csrf
+                                <button class="cart-remove-btn" name="action" value="remove" aria-label="Удалить из корзины"><img src="{{ asset('img/trash.svg') }}" class="item-icon" alt=""></button>
+                            </form>
+                        </div>
                         <p class="item-price">@include('partials.money', ['amount' => $product->price * $quantity])</p>
                     </div>
                 </article>
             @empty
-                <p class="panel">Корзина пуста. <a href="{{ route('catalog') }}">Перейти в каталог</a></p>
+                <p class="empty-cart">Корзина пуста. <a href="{{ route('catalog') }}">Перейти в каталог</a></p>
             @endforelse
         </section>
         @if ($products->isNotEmpty())

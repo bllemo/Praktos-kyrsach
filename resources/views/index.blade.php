@@ -6,7 +6,7 @@
         <section class="game-of-month">
             <h2>Игра месяца</h2>
             <div class="game-card">
-                <div class="game-image-month"><img src="{{ asset($featured->image ?: 'img/img-placeholder.png') }}" class="game-img-month" alt="{{ $featured->name }}"></div>
+                <div class="game-image-month"><img src="{{ asset($featured->cover()) }}" class="game-img-month" alt="{{ $featured->name }}"></div>
                 <div class="game-month-info">
                     <h3 class="game-info-h3">{{ $featured->name }}</h3>
                     <p class="game-description">{{ $featured->description }}</p>

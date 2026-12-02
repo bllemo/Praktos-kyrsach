@@ -12,7 +12,7 @@ Route::get('/catalog', [StoreController::class, 'catalog'])->name('catalog');
 Route::get('/items/{product}', [StoreController::class, 'item'])->name('item');
 Route::view('/about', 'about')->name('about');
 Route::get('/cart', [CartController::class, 'index'])->name('cart');
-Route::post('/cart/{product}', [CartController::class, 'change'])->name('cart.change')->block();
+Route::post('/cart/{product}', [CartController::class, 'change'])->name('cart.change')->withTrashed()->block();
 
 Route::middleware('guest')->group(function () {
     Route::view('/login', 'auth.login')->name('login');
@@ -49,6 +49,7 @@ Route::middleware('auth')->group(function () {
         Route::middleware('role:admin')->group(function () {
             Route::get('/catalog', [StaffController::class, 'catalog'])->name('catalog');
             Route::post('/products/{product?}', [StaffController::class, 'product'])->name('product');
+            Route::delete('/products/{product}', [StaffController::class, 'deleteProduct'])->name('product.delete');
             Route::post('/categories', [StaffController::class, 'category'])->name('category');
             Route::get('/controls', [StaffController::class, 'controls'])->name('controls');
             Route::post('/roles/{user}', [StaffController::class, 'role'])->name('role');

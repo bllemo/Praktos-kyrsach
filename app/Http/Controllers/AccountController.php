@@ -120,7 +120,9 @@ class AccountController extends Controller
         }
         Password::sendResetLink($request->validate(['email' => 'required|email|max:191']));
 
-        return back()->with('status', 'Если адрес зарегистрирован, мы отправили ссылку для сброса пароля.');
+        return back()->with('status', config('mail.default') === 'log'
+            ? 'Локальный режим. Если адрес зарегистрирован, ссылка для сброса записана в журнал GameVault.'
+            : 'Если адрес зарегистрирован, мы отправили ссылку для сброса пароля.');
     }
 
     public function reset(Request $request)

@@ -8,6 +8,8 @@ class Review extends Model
 {
     protected $fillable = ['user_id', 'product_id', 'rating', 'body'];
 
+    protected $casts = ['is_visible' => 'boolean'];
+
     public function user()
     {
         return $this->belongsTo(User::class);
@@ -15,6 +17,6 @@ class Review extends Model
 
     public function product()
     {
-        return $this->belongsTo(Product::class);
+        return $this->belongsTo(Product::class)->withTrashed();
     }
 }

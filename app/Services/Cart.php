@@ -33,7 +33,7 @@ class Cart
         if ($user) {
             DB::transaction(function () use ($user, $product, $delta, $remove) {
                 User::query()->lockForUpdate()->findOrFail($user->id);
-                $product = Product::findOrFail($product->id);
+                $product = Product::withTrashed()->findOrFail($product->id);
                 $key = ['user_id' => $user->id, 'product_id' => $product->id];
                 $current = (int) DB::table('cart_items')->where($key)->value('quantity');
                 $new = $remove ? 0 : $this->quantity($product, $current, $delta);
@@ -87,7 +87,7 @@ class Cart
     private function quantity(Product $product, int $current, int $delta): int
     {
         $quantity = max(0, $current + $delta);
-        if ($delta > 0 && (! $product->is_active || $quantity > min($product->stock, self::MAX_QUANTITY))) {
+        if ($delta > 0 && ($product->trashed() || ! $product->is_active || $quantity > min($product->stock, self::MAX_QUANTITY))) {
             throw ValidationException::withMessages(['cart' => 'Недостаточно товара для добавления в корзину.']);
         }
 

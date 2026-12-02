@@ -5,16 +5,22 @@ namespace App\Http\Controllers;
 use App\Models\Category;
 use App\Models\Product;
 use App\Models\Review;
+use App\Services\Cart;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
 
 class StoreController extends Controller
 {
+    public function __construct(private Cart $cart) {}
+
     public function home(Request $request)
     {
         $products = $this->visible()->orderBy('id')->limit(5)->get();
 
-        return view('index', ['featured' => $products->first(), 'products' => $products->slice(1), 'favoriteIds' => $this->favoriteIds($request)]);
+        return view('index', [
+            'featured' => $products->first(), 'products' => $products->slice(1),
+            ...$this->viewerData($request),
+        ]);
     }
 
     public function catalog(Request $request)
@@ -57,7 +63,7 @@ class StoreController extends Controller
         return view('catalog', [
             'products' => $products->orderBy('id')->paginate(12)->withQueryString(),
             'categories' => Category::orderBy('name')->get(),
-            'filters' => $filters, 'favoriteIds' => $this->favoriteIds($request),
+            'filters' => $filters, ...$this->viewerData($request),
         ]);
     }
 
@@ -65,17 +71,20 @@ class StoreController extends Controller
     {
         abort_unless($product->is_active, 404);
         $product->load('category')->loadAvg('reviews', 'rating');
-        $reviews = $product->reviews()->with('user')->latest('id')->paginate(8);
+        $reviews = $product->reviews()->with('user')->latest('updated_at')->latest('id')->paginate(8)->fragment('reviews');
+        $ownReview = $request->user()?->role === 'customer'
+            ? Review::where('product_id', $product->id)->where('user_id', $request->user()->id)->first()
+            : null;
 
-        return view('item', ['product' => $product, 'reviews' => $reviews, 'favoriteIds' => $this->favoriteIds($request)]);
+        return view('item', ['product' => $product, 'reviews' => $reviews, 'ownReview' => $ownReview, ...$this->viewerData($request)]);
     }
 
     public function favorites(Request $request)
     {
-        $favoriteIds = $this->favoriteIds($request);
-        $products = $this->visible()->whereKey($favoriteIds)->orderBy('id')->paginate(12);
+        $viewer = $this->viewerData($request);
+        $products = $this->visible()->whereKey($viewer['favoriteIds'])->orderBy('id')->paginate(12);
 
-        return view('favorite', compact('products', 'favoriteIds'));
+        return view('favorite', ['products' => $products, ...$viewer]);
     }
 
     public function favorite(Request $request, Product $product)
@@ -96,9 +105,11 @@ class StoreController extends Controller
     {
         abort_unless($product->is_active, 404);
         $data = $request->validate(['rating' => 'required|integer|between:1,5', 'body' => 'required|string|max:2000']);
-        Review::updateOrCreate(['user_id' => $request->user()->id, 'product_id' => $product->id], $data);
+        $review = Review::updateOrCreate(['user_id' => $request->user()->id, 'product_id' => $product->id], $data)->refresh();
 
-        return back()->with('status', 'Отзыв сохранён.');
+        return redirect(route('item', $product).'#reviews')->with('review_status', $review->is_visible
+            ? 'Отзыв сохранён и опубликован.'
+            : 'Отзыв обновлён. Он скрыт модератором и виден только вам.');
     }
 
     private function visible()
@@ -106,10 +117,11 @@ class StoreController extends Controller
         return Product::where('is_active', true)->with('category')->withAvg('reviews', 'rating');
     }
 
-    private function favoriteIds(Request $request): array
+    private function viewerData(Request $request): array
     {
-        return $request->user()
-            ? DB::table('favorites')->where('user_id', $request->user()->id)->pluck('product_id')->all()
-            : [];
+        return [
+            'favoriteIds' => $request->user()?->favoriteProductIds() ?? [],
+            'cartQuantities' => $this->cart->quantities($request),
+        ];
     }
 }

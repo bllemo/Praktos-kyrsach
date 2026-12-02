@@ -29,6 +29,7 @@ class GameVaultTest extends TestCase
         $this->get(route('item', $product))->assertOk();
         $this->from(route('item', $product))->post(route('cart.change', $product), ['action' => 'add'])->assertRedirect();
         $this->get(route('cart'))->assertOk()->assertSee($product->name);
+        $this->get(route('item', $product))->assertOk()->assertSee('Убрать из корзины');
         $this->get(route('checkout.start'))->assertRedirect(route('login'));
 
         $this->post(route('register'), [
@@ -100,7 +101,8 @@ class GameVaultTest extends TestCase
 
         $this->actingAs($customer)->post(route('favorites.change', $game), ['selected' => 1])->assertSessionHasNoErrors();
         $this->get(route('favorites'))->assertOk()->assertSee($game->name)->assertDontSee($other->name);
-        $this->post(route('reviews.save', $game), ['rating' => 5, 'body' => '<b>Хорошая игра</b>'])->assertSessionHasNoErrors();
+        $this->post(route('reviews.save', $game), ['rating' => 5, 'body' => '<b>Хорошая игра</b>'])
+            ->assertRedirect(route('item', $game).'#reviews')->assertSessionHasNoErrors();
         $this->get(route('item', $game))->assertOk()->assertSee('&lt;b&gt;Хорошая игра&lt;/b&gt;', false);
         $review = DB::table('reviews')->where('product_id', $game->id)->value('id');
         $this->actingAs($admin)->get(route('staff.controls'))->assertOk()->assertSee('Промокоды');
@@ -122,5 +124,31 @@ class GameVaultTest extends TestCase
         $this->post(route('password.update'), $data)->assertRedirect(route('login'));
         $this->post(route('password.update'), $data)->assertSessionHasErrors('email');
         $this->post(route('login'), ['login' => $user->email, 'password' => 'Changed1234'])->assertRedirect(route('profile'));
+    }
+
+    public function test_deleting_a_card_keeps_existing_orders_and_allows_cart_removal(): void
+    {
+        Mail::fake();
+        $customer = User::factory()->create();
+        $admin = User::factory()->create(['role' => 'admin']);
+        $game = Product::firstOrFail();
+        $options = ['delivery_method' => 'pickup'];
+        $this->actingAs($customer)->post(route('cart.change', $game), ['action' => 'add'])->assertSessionHasNoErrors();
+        $quote = $this->postJson(route('checkout.quote'), $options)->assertOk()->json();
+        $this->post(route('checkout.place'), $options + [
+            'fingerprint' => $quote['fingerprint'], 'checkout_key' => (string) Str::uuid(), 'consent' => '1',
+        ])->assertSessionHasNoErrors();
+        $this->post(route('cart.change', $game), ['action' => 'add'])->assertSessionHasNoErrors();
+        $this->delete(route('staff.product.delete', $game))->assertForbidden();
+        $this->actingAs($admin)->delete(route('staff.product.delete', $game))->assertRedirect(route('staff.catalog'));
+        $this->assertSoftDeleted($game);
+        $this->get(route('item', $game))->assertNotFound()->assertSee('404');
+        $order = Order::firstOrFail();
+        $this->post(route('staff.orders.status', $order), ['status' => 'cancelled'])->assertSessionHasNoErrors();
+        $this->assertSame(12, Product::withTrashed()->findOrFail($game->id)->stock);
+        $this->actingAs($customer)->get(route('profile'))->assertOk()->assertSee($game->name);
+        $this->get(route('cart'))->assertOk()->assertSee('Позиция недоступна');
+        $this->post(route('cart.change', $game), ['action' => 'remove'])->assertSessionHasNoErrors();
+        $this->get(route('cart'))->assertOk()->assertSee('Корзина пуста');
     }
 }

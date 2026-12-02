@@ -10,11 +10,13 @@
             <img class="avatar" alt="Аватар" src="{{ $account->avatar ? route('avatar', $account) : asset('img/prof.svg') }}">
             <div class="user-details"><h1>{{ $account->name }}</h1><p>{{ $account->email }}</p><p>Участник с {{ $account->created_at->format('d.m.Y') }}</p></div>
         </div>
-        <div class="user-stats">
-            <div class="stat-box"><p class="stat-label">Заказов</p><p class="stat-value">{{ $orders->total() }}</p></div>
-            <div class="stat-box"><p class="stat-label">Баллов</p><p class="stat-value">{{ $balance }}</p></div>
+        <div class="profile-actions">
+            <div class="user-stats">
+                <div class="stat-box"><p class="stat-label">Заказов</p><p class="stat-value">{{ $orders->total() }}</p></div>
+                <div class="stat-box"><p class="stat-label">Баллов</p><p class="stat-value">{{ $balance }}</p></div>
+            </div>
+            <form method="post" action="{{ route('logout') }}">@csrf <button class="store-btn">Выйти</button></form>
         </div>
-        <form method="post" action="{{ route('logout') }}">@csrf <button class="store-btn">Выйти</button></form>
     </section>
     <section class="account-settings">
         <h2>Настройки аккаунта</h2>

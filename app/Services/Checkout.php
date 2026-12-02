@@ -129,7 +129,7 @@ class Checkout
 
             if ($next === 'cancelled') {
                 foreach ($order->items()->orderBy('product_id')->get() as $item) {
-                    Product::whereKey($item->product_id)->increment('stock', $item->quantity);
+                    Product::withTrashed()->whereKey($item->product_id)->increment('stock', $item->quantity);
                 }
                 $reversal = $order->points_used - $order->points_earned;
                 if ($reversal) {
