@@ -1,0 +1,132 @@
+
+.container {
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    height: 60vh;
+}
+
+.modal {
+    border-radius: 8px;
+    padding: 30px 40px;
+    width: 100%;
+    max-width: 500px;
+}
+
+.modal-h2 {
+    color: white;
+    font-size: 22px;
+    font-weight: bold;
+    text-align: center;
+    margin-bottom: 5px;
+}
+
+.form-group {
+    margin-bottom: 20px;
+}
+
+label {
+    display: block;
+    color: white;
+    font-size: 15px;
+    margin-bottom: 8px;
+}
+
+#login,
+#password {
+    width: 100%;
+    padding: 12px 15px;
+    border: none;
+    border-radius: 6px;
+    background-color: white;
+    font-size: 16px;
+    color: #333;
+    box-sizing: border-box;
+    transition: box-shadow 0.2s;
+}
+
+#login:focus,
+#password:focus {
+    outline: none;
+    box-shadow: 0 0 0 2px #CB2B2B;
+}
+
+.submit-btn {
+    width: 100%;
+    padding: 12px;
+    background-color: #CB2B2B90;
+    border: 1px solid #CB2B2B;
+    color: #FFFFF2;
+    border-radius: 6px;
+    font-size: 16px;
+    font-weight: bold;
+    cursor: pointer;
+    transition: background-color 0.2s;
+}
+
+.submit-btn:hover {
+    background-color: #CB2B2B60;
+}
+
+.login-link {
+    text-align: center;
+    margin-top: 20px;
+    color: #b3b3b3;
+    font-size: 14px;
+}
+
+.login-link a {
+    color: #CB2B2B;
+    text-decoration: none;
+    font-weight: bold;
+}
+
+.login-link a:hover {
+    text-decoration: underline;
+}
+
+@media (max-width: 768px) {
+    .modal {
+        padding: 25px 30px;
+    }
+
+    .subtitle {
+        font-size: 13px;
+    }
+
+    #login,
+    #password {
+        padding: 10px 12px;
+        font-size: 14px;
+    }
+
+    .submit-btn {
+        padding: 10px;
+        font-size: 14px;
+    }
+}
+
+@media (max-width: 480px) {
+    .modal {
+        padding: 20px 25px;
+    }
+
+    .subtitle {
+        font-size: 12px;
+    }
+
+    #login,
+    #password {
+        padding: 8px 10px;
+        font-size: 13px;
+    }
+
+    .submit-btn {
+        padding: 8px;
+        font-size: 13px;
+    }
+
+    .login-link {
+        font-size: 12px;
+    }
+}

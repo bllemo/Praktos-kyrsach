@@ -1,0 +1,122 @@
+<?php
+
+namespace App\Http\Controllers;
+
+use App\Models\Category;
+use App\Models\Order;
+use App\Models\Product;
+use App\Models\Promocode;
+use App\Models\Review;
+use App\Models\User;
+use App\Services\Checkout;
+use Illuminate\Http\Request;
+use Illuminate\Support\Facades\Mail;
+use Illuminate\Support\Str;
+use Illuminate\Validation\Rule;
+
+class StaffController extends Controller
+{
+    public function orders()
+    {
+        $orders = Order::with('user', 'items')->latest('id')->paginate(15);
+        $stocks = Product::orderBy('stock')->limit(15)->get();
+        $totals = Order::where('status', 'completed')->selectRaw('count(*) as completed, coalesce(sum(total),0) as revenue')->first();
+
+        return view('staff.orders', compact('orders', 'stocks', 'totals'));
+    }
+
+    public function status(Request $request, Order $order, Checkout $checkout)
+    {
+        $data = $request->validate(['status' => 'required|in:processing,completed,cancelled']);
+        $checkout->updateStatus($order, $data['status']);
+
+        return back()->with('status', 'Статус заказа обновлён.');
+    }
+
+    public function contact(Request $request, Order $order)
+    {
+        $data = $request->validate(['body' => 'required|string|max:2000']);
+        Mail::raw($data['body'], fn ($message) => $message->to($order->user->email)->subject('GameVault · заказ №'.$order->id));
+
+        return back()->with('status', 'Сообщение передано в почтовый канал.');
+    }
+
+    public function catalog(Request $request)
+    {
+        return view('staff.catalog', [
+            'products' => Product::with('category')->orderByDesc('id')->paginate(15),
+            'categories' => Category::orderBy('name')->get(),
+            'selection' => $request->filled('product') ? Product::findOrFail($request->integer('product')) : new Product,
+        ]);
+    }
+
+    public function product(Request $request, Product $product)
+    {
+        $data = $request->validate([
+            'category_id' => 'required|integer|exists:categories,id', 'name' => 'required|string|max:140',
+            'description' => 'required|string|max:5000', 'publisher' => 'nullable|string|max:100',
+            'price_rubles' => 'required|numeric|decimal:0,2|min:1|max:1000000',
+            'stock' => 'required|integer|between:0,1000000', 'min_players' => 'required|integer|between:1,100',
+            'max_players' => 'required|integer|gte:min_players|max:100', 'play_time' => 'required|integer|between:1,1440',
+            'age' => 'required|integer|between:0,99', 'difficulty' => 'required|integer|between:1,5',
+            'image' => ['nullable', 'string', 'max:255', 'regex:~^img/(?:[a-zA-Z0-9_-]+/)*[a-zA-Z0-9_-]+\.(?:png|jpe?g|webp)$~iD'],
+            'is_active' => 'required|boolean',
+        ]);
+        $data['price'] = (int) round($data['price_rubles'] * 100);
+        unset($data['price_rubles']);
+        $product->fill($data)->save();
+
+        return redirect()->route('staff.catalog')->with('status', 'Карточка сохранена.');
+    }
+
+    public function category(Request $request)
+    {
+        $data = $request->validate(['name' => 'required|string|max:100|unique:categories']);
+
+        Category::create($data);
+
+        return back()->with('status', 'Жанр добавлен.');
+    }
+
+    public function controls()
+    {
+        return view('staff.controls', [
+            'accounts' => User::orderBy('id')->paginate(15, pageName: 'accounts'),
+            'promocodes' => Promocode::orderByDesc('id')->get(),
+            'reviews' => Review::with(['user', 'product'])->latest('id')->paginate(10, pageName: 'reviews'),
+        ]);
+    }
+
+    public function role(Request $request, User $user)
+    {
+        abort_if($request->user()->is($user), 403);
+        $data = $request->validate(['role' => 'required|in:customer,manager,admin']);
+        $user->forceFill($data)->save();
+
+        return back()->with('status', 'Роль изменена.');
+    }
+
+    public function promocode(Request $request, Promocode $promocode)
+    {
+        if (is_string($request->code)) {
+            $request->merge(['code' => Str::upper($request->code)]);
+        }
+        $data = $request->validate([
+            'code' => ['required', 'regex:/^[A-Z0-9_-]{2,32}$/', Rule::unique('promocodes')->ignore($promocode->id)],
+            'percent' => 'required|integer|between:1,100', 'valid_from' => 'nullable|date_format:Y-m-d',
+            'valid_until' => ['nullable', 'date_format:Y-m-d', ...($request->filled('valid_from') ? ['after_or_equal:valid_from'] : [])],
+            'is_active' => 'required|boolean',
+        ]);
+        $promocode->fill($data)->save();
+
+        return back()->with('status', 'Промокод сохранён.');
+    }
+
+    public function review(Request $request, Review $review)
+    {
+        $data = $request->validate(['is_visible' => 'required|boolean']);
+        $review->forceFill($data)->save();
+
+        return back()->with('status', 'Видимость отзыва обновлена.');
+    }
+}

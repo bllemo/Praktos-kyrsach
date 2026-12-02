@@ -1,0 +1,334 @@
+    .slider{
+
+    }
+
+    .slider-img{
+        width: 100%;
+        height: 500px;
+        /*object-fit: contain;*/
+    }
+
+    .game-of-month {
+        max-width: 1300px;
+        height: auto;
+        margin-left: auto;
+        margin-right: auto;
+        margin-top: 50px;
+        padding: 20px;
+        background-color: #1F2433;
+        border-radius: 8px;
+        color: #FFFFF2;
+    }
+
+    .game-card {
+        display: flex;
+        align-items: center;
+        border-radius: 8px;
+        overflow: hidden;
+    }
+
+    .game-of-month h2 {
+        font-size: 30px;
+        font-weight: bold;
+        margin-bottom: 15px;
+        color: #FFFFF2;
+    }
+
+    .game-image-month {
+        width: 475px;
+        height: 275px;
+    }
+
+    .game-img-month {
+        width: 475px;
+        height: 275px;
+        padding: 2px;
+    }
+
+    .game-info {
+        display: flex;
+        flex-direction: column;
+        align-items: flex-start;
+    }
+
+    /*.game-info-h3 {*/
+    /*    font-size: 30px;*/
+    /*    font-weight: bold;*/
+    /*    margin-bottom: 8px;*/
+    /*    color: #FFFFFF;*/
+    /*}*/
+
+    /*.game-info-h3 {*/
+    /*    font-size: 23px;*/
+    /*    font-weight: bold;*/
+    /*    margin-bottom: 5px;*/
+    /*}*/
+
+    .game-description {
+        font-size: 20px;
+        color: #CCCCCC;
+        margin-bottom: 15px;
+        line-height: 1.4;
+    }
+
+    .game-chars {
+        display: flex;
+        gap: 10px;
+        margin-bottom: 15px;
+    }
+
+    .char-icons {
+        display: inline-flex;
+        align-items: center;
+        gap: 10px;
+        background-color: #CB2B2B90;
+        border: 1px solid #CB2B2B;
+        color: white;
+        padding: 4px 8px;
+        border-radius: 4px;
+        font-size: 18px;
+    }
+
+    .char-icon {
+        width: 20px;
+        height: 20px;
+    }
+
+    .price {
+        font-size: 32px;
+        font-weight: bold;
+        color: #FFFFFF;
+        margin-bottom: 15px;
+    }
+
+    .buttons {
+        display: flex;
+        gap: 10px;
+    }
+
+    .add-to-cart,
+    .details {
+        padding: 8px 16px;
+        border: none;
+        border-radius: 4px;
+        cursor: pointer;
+        font-size: 14px;
+        transition: background-color 0.2s;
+    }
+
+    .add-to-cart {
+        display: flex;
+        align-items: center;
+        gap: 8px;
+        padding: 8px 16px;
+        background-color: #0F1419;
+        color: white;
+        border-radius: 4px;
+        cursor: pointer;
+        font-size: 14px;
+        transition: background-color 0.2s;
+    }
+
+    .add-to-cart:hover {
+        background-color: #33334D;
+    }
+
+    .details {
+        background-color: #0F1419;
+        color: white;
+    }
+
+    .details:hover {
+        background-color: #33334D;
+    }
+
+    .new-releases {
+        max-width: 1300px;
+        margin-top: 30px;
+        margin-bottom: 30px;
+    }
+
+    .new-releases h2 {
+        color: white;
+        font-size: 20px;
+        font-weight: bold;
+        margin-bottom: 20px;
+    }
+
+    .games-grid {
+        display: grid;
+        grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+        gap: 20px;
+    }
+
+    .game-card-new {
+        background-color: #1F2433;
+        border-radius: 8px;
+        overflow: hidden;
+        display: flex;
+        flex-direction: column;
+        transition: transform 0.2s;
+        margin-bottom: 20px;
+    }
+
+    .game-card-new:hover {
+        transform: translateY(-2px);
+    }
+
+    .image-section {
+        position: relative;
+        width: 100%;
+        height: 180px;
+        border-radius: 8px;
+        overflow: hidden;
+    }
+
+    .card-icons {
+        width: 17px;
+        height: 17px;
+    }
+
+    .box-icons {
+        width: 16px;
+        height: 16px;
+    }
+
+    .favorite-btn {
+        background: none;
+        border: none;
+        cursor: pointer;
+        font-size: 18px;
+        color: #CB2B2B;
+        transition: transform 0.2s;
+    }
+
+    .favorite-btn:hover {
+        transform: scale(1.2);
+    }
+
+    .game-month-info {
+        padding: 15px;
+        color: white;
+        gap: 11px;
+        margin-left: 10px;
+    }
+
+    .game-info {
+        padding: 15px;
+        color: white;
+        margin-left: 10px;
+    }
+
+
+    .game-month-info h3 {
+        font-size: 23px;
+        font-weight: bold;
+        margin-bottom: 5px;
+    }
+
+    .genre-tag {
+        display: inline-block;
+        background-color: #CB2B2B90;
+        border: 1px solid #CB2B2B;
+        color: #FFFFF2;
+        padding: 4px 8px;
+        border-radius: 4px;
+        font-size: 12px;
+        margin-bottom: 10px;
+
+    }
+
+
+    @media (max-width: 768px) {
+        .slider-img{
+            display: none;
+        }
+
+        .game-of-month {
+            padding: 15px;
+            margin: 15px;
+        }
+
+        h2 {
+            margin-left: 8px;
+        }
+
+        .game-of-month h2 {
+            font-size: 28px;
+        }
+
+
+        .game-description {
+            font-size: 16px;
+        }
+
+        .price {
+            font-size: 28px;
+        }
+
+        .games-grid {
+            grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+            gap: 15px;
+        }
+
+        .new-releases {
+            padding: 0 10px;
+        }
+
+        .new-releases h2 {
+            font-size: 22px;
+        }
+    }
+
+    @media (max-width: 480px) {
+        .slider-img{
+            display: none;
+        }
+
+        .game-card {
+            flex-direction: column;
+        }
+
+        .game-of-month {
+            padding: 10px;
+            margin-top: 20px;
+        }
+
+        .game-of-month h2 {
+            font-size: 24px;
+        }
+
+        .game-description {
+            font-size: 15px;
+        }
+
+        .price {
+            font-size: 26px;
+        }
+
+        .add-to-cart,
+        .details {
+            padding: 8px 12px;
+            font-size: 15px;
+            width: 100%;
+        }
+
+        .games-grid {
+            grid-template-columns: 1fr;
+            gap: 15px;
+            padding: 0 10px;
+        }
+
+        .image-section {
+            height: 160px;
+        }
+
+        .price-new {
+            font-size: 24px;
+        }
+
+        .add-to-cart-new {
+            padding: 12px;
+            font-size: 15px;
+        }
+    }

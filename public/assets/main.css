@@ -1,0 +1,33 @@
+@import "footer.css";
+@import "header.css";
+@import "error.css";
+@import "universal/game-card-grid.css";
+@import "universal/breadcrumbs.css";
+
+
+@font-face {
+    font-family: "Montserrat";
+    src: url("/assets/fonts/Montserrat-Medium.ttf");
+}
+
+@font-face {
+    font-family: "Montserrat-semibold";
+    src: url("/assets/fonts/Montserrat-SemiBold.ttf");
+}
+
+* {
+    margin: 0;
+    padding: 0;
+    box-sizing: border-box;
+}
+body {
+    font-family: 'Montserrat', sans-serif;
+    background-color: #121212;
+    color: white;
+    height: 100vh;
+}
+
+a {
+    text-decoration: none;
+    color: white;
+}

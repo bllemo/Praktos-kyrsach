@@ -1,0 +1,15 @@
+.breadcrumbs {
+    color: #888888;
+    font-size: 12px;
+    margin-top: 15px;
+    margin-bottom: 15px;
+}
+
+.breadcrumbs a {
+    color: #CCCCCC;
+    text-decoration: none;
+}
+
+.breadcrumbs a:hover {
+    color: white;
+}
