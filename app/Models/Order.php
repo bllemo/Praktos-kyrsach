@@ -22,7 +22,7 @@ class Order extends Model
 
     protected $fillable = [
         'user_id', 'promocode_id', 'checkout_key', 'status', 'subtotal', 'promo_discount', 'points_used',
-        'points_earned', 'delivery_method', 'delivery_address', 'delivery_cost', 'total', 'consented_at',
+        'points_earned', 'delivery_method', 'delivery_address', 'delivery_cost', 'total', 'consented_at', 'cancellation_reason',
     ];
 
     public function user()

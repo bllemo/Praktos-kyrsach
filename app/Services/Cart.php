@@ -27,6 +27,12 @@ class Cart
         return DB::table('cart_items')->where('user_id', $id)->orderBy('product_id')->pluck('quantity', 'product_id');
     }
 
+    public function canIncrease(Product $product, int $quantity): bool
+    {
+        return $product->is_active && ! $product->trashed()
+            && $quantity < min($product->stock, self::MAX_QUANTITY);
+    }
+
     public function change(Request $request, Product $product, int $delta, bool $remove): void
     {
         $user = $request->user();

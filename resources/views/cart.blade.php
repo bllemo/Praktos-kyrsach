@@ -10,43 +10,42 @@
     <h1>Корзина</h1>
     <div class="cart-content">
         <section class="cart-items" aria-label="Товары">
-            @forelse ($products as $product)
-                @php($quantity = $quantities[$product->id])
+            @forelse ($lines as $line)
                 <article class="cart-item">
-                    <div class="item-image"><img src="{{ asset($product->cover()) }}" class="item-images" alt=""></div>
+                    <div class="item-image"><img src="{{ asset($line['product']->cover()) }}" class="item-images" alt=""></div>
                     <div class="item-details">
-                        <h3>@if ($product->is_active && !$product->trashed())<a href="{{ route('item', $product) }}">{{ $product->name }}</a>@else{{ $product->name }}@endif</h3>
-                        <div class="item-tags"><p class="tag">{{ $product->category->name }}</p></div>
-                        @if (!$product->is_active || $product->trashed() || $quantity > $product->stock)
+                        <h3>@if ($line['visible'])<a href="{{ route('item', $line['product']) }}">{{ $line['product']->name }}</a>@else{{ $line['product']->name }}@endif</h3>
+                        <div class="item-tags"><p class="tag">{{ $line['product']->category->name }}</p></div>
+                        @if (!$line['available'])
                             <p>Позиция недоступна в выбранном количестве.</p>
                         @endif
-                        <form class="quantity-controls" method="post" action="{{ route('cart.change', $product) }}">
+                        <form class="quantity-controls" method="post" action="{{ route('cart.change', $line['product']) }}">
                             @csrf
                             <button class="qty-btn" name="action" value="minus" aria-label="Уменьшить количество">−</button>
-                            <span>{{ $quantity }}</span>
-                            <button class="qty-btn" name="action" value="add" aria-label="Увеличить количество" @disabled(!$product->is_active || $product->trashed() || $quantity >= min($product->stock, \App\Services\Cart::MAX_QUANTITY))>+</button>
+                            <span>{{ $line['quantity'] }}</span>
+                            <button class="qty-btn" name="action" value="add" aria-label="Увеличить количество" @disabled(!$line['canIncrease'])>+</button>
                         </form>
                     </div>
                     <div class="item-actions">
                         <div class="icon-actions">
-                            @if ($product->is_active && !$product->trashed())
-                                @include('partials.favorite-button', ['class' => 'cart-favorite-btn'])
+                            @if ($line['visible'])
+                                @include('partials.favorite-button', ['product' => $line['product'], 'class' => 'cart-favorite-btn'])
                             @endif
-                            <form method="post" action="{{ route('cart.change', $product) }}">
+                            <form method="post" action="{{ route('cart.change', $line['product']) }}">
                                 @csrf
                                 <button class="cart-remove-btn" name="action" value="remove" aria-label="Удалить из корзины"><img src="{{ asset('img/trash.svg') }}" class="item-icon" alt=""></button>
                             </form>
                         </div>
-                        <p class="item-price">@include('partials.money', ['amount' => $product->price * $quantity])</p>
+                        <p class="item-price">@include('partials.money', ['amount' => $line['price']])</p>
                     </div>
                 </article>
             @empty
                 <p class="empty-cart">Корзина пуста. <a href="{{ route('catalog') }}">Перейти в каталог</a></p>
             @endforelse
         </section>
-        @if ($products->isNotEmpty())
+        @if ($lines->isNotEmpty())
             <section class="cart-summary">
-                <div class="summary-row"><p>Количество товаров</p><p>{{ $quantities->sum() }}</p></div>
+                <div class="summary-row"><p>Количество товаров</p><p>{{ $quantityTotal }}</p></div>
                 <div class="summary-total"><p>Сумма товаров</p><p>@include('partials.money', ['amount' => $subtotal])</p></div>
                 @if (auth()->guest() || auth()->user()->role === 'customer')
                     <a class="checkout-btn store-btn" href="{{ route('checkout.start') }}">Оформить</a>
@@ -67,7 +66,7 @@
             <label>Списать баллы <input name="points" type="number" min="0" max="100000000" value="{{ old('points', 0) }}"></label>
             <label>Получение
                 <select name="delivery_method">
-                    @foreach (\App\Services\Checkout::METHODS as $key => $method)
+                    @foreach ($deliveryMethods as $key => $method)
                         <option value="{{ $key }}" @selected(old('delivery_method', 'pickup') === $key)>{{ $method }}</option>
                     @endforeach
                 </select>

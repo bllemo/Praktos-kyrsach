@@ -12,27 +12,33 @@
     </details>
     @forelse ($orders as $order)
         <article class="panel staff-order">
-            <h2>Заказ №{{ $order->id }} · {{ \App\Models\Order::STATES[$order->status] }}</h2>
+            <h2>Заказ №{{ $order->id }} · {{ $orderLabels[$order->status] }}</h2>
             <p>{{ $order->user->name }} · {{ $order->user->email }} · {{ $order->created_at->format('d.m.Y H:i') }}</p>
             @include('partials.order')
-            @if (\App\Models\Order::TRANSITIONS[$order->status])
+            @if ($actions[$order->id]['options'])
                 <form class="fields" method="post" action="{{ route('staff.orders.status', $order) }}">
                     @csrf
                     <label>Новый статус <select name="status">
-                        @foreach (\App\Models\Order::TRANSITIONS[$order->status] as $status)
-                            <option value="{{ $status }}">{{ \App\Models\Order::STATES[$status] }}</option>
+                        @foreach ($actions[$order->id]['options'] as $status => $label)
+                            <option value="{{ $status }}">{{ $label }}</option>
                         @endforeach
                     </select></label>
                     <button class="store-btn">Изменить статус</button>
                 </form>
             @endif
-            <details><summary>Написать покупателю</summary>
-                <form method="post" action="{{ route('staff.orders.contact', $order) }}" class="fields">
-                    @csrf
-                    <label>Сообщение <textarea name="body" maxlength="2000" rows="3" required></textarea></label>
-                    <button class="store-btn">Отправить email</button>
-                </form>
-            </details>
+            @if ($actions[$order->id]['canCancel'])
+                <details>
+                    <summary>Отменить заказ</summary>
+                    <form method="post" action="{{ route('staff.orders.status', $order) }}" class="fields">
+                        @csrf
+                        <input type="hidden" name="status" value="cancelled">
+                        <label>Причина отмены
+                            <textarea name="cancellation_reason" maxlength="500" rows="3" required></textarea>
+                        </label>
+                        <button class="store-btn">Подтвердить отмену</button>
+                    </form>
+                </details>
+            @endif
         </article>
     @empty
         <p>Заказов пока нет.</p>

@@ -23,7 +23,7 @@
     @endforeach
     @include('partials.pagination', ['paginator' => $accounts])
     <h2>Промокоды</h2>
-    @foreach ($promocodes->concat([new \App\Models\Promocode]) as $promo)
+    @foreach ($promoForms as $promo)
         <details class="panel">
             <summary>{{ $promo->code ?? 'Добавить промокод' }}</summary>
             <form method="post" action="{{ route('staff.promocode', $promo->id) }}" class="fields">

@@ -2,15 +2,12 @@
 
 namespace App\Services;
 
-use App\Mail\OrderPlaced;
 use App\Models\Order;
 use App\Models\Product;
 use App\Models\Promocode;
 use App\Models\User;
 use Illuminate\Support\Facades\DB;
-use Illuminate\Support\Facades\Mail;
 use Illuminate\Validation\ValidationException;
-use Throwable;
 
 class Checkout
 {
@@ -107,7 +104,6 @@ class Checkout
                 $this->record($order, $movement, 'checkout');
             }
             DB::table('cart_items')->where('user_id', $user->id)->delete();
-            DB::afterCommit(fn () => $this->notify($order, $user));
 
             return $order;
         }, 3);
@@ -118,9 +114,9 @@ class Checkout
         return (int) DB::table('bonus_entries')->where('user_id', $user->id)->sum('points');
     }
 
-    public function updateStatus(Order $order, string $next): void
+    public function updateStatus(Order $order, string $next, ?string $reason = null): void
     {
-        DB::transaction(function () use ($order, $next) {
+        DB::transaction(function () use ($order, $next, $reason) {
             User::query()->lockForUpdate()->findOrFail($order->user_id);
             $order = Order::query()->lockForUpdate()->findOrFail($order->id);
             if (! in_array($next, Order::TRANSITIONS[$order->status], true)) {
@@ -128,6 +124,9 @@ class Checkout
             }
 
             if ($next === 'cancelled') {
+                if ($reason === null || trim($reason) === '') {
+                    throw ValidationException::withMessages(['cancellation_reason' => 'Укажите причину отмены заказа.']);
+                }
                 foreach ($order->items()->orderBy('product_id')->get() as $item) {
                     Product::withTrashed()->whereKey($item->product_id)->increment('stock', $item->quantity);
                 }
@@ -137,7 +136,10 @@ class Checkout
                 }
             }
 
-            $order->update(['status' => $next]);
+            $order->update([
+                'status' => $next,
+                'cancellation_reason' => $next === 'cancelled' ? trim($reason) : null,
+            ]);
         }, 3);
     }
 
@@ -147,17 +149,5 @@ class Checkout
             'order_id' => $order->id, 'user_id' => $order->user_id, 'points' => $points,
             'kind' => $kind, 'created_at' => now(),
         ]);
-    }
-
-    private function notify(Order $order, User $buyer): void
-    {
-        $recipients = User::whereIn('role', ['admin', 'manager'])->pluck('email')->prepend($buyer->email)->unique();
-        foreach ($recipients as $email) {
-            try {
-                Mail::to($email)->send(new OrderPlaced($order));
-            } catch (Throwable $exception) {
-                report($exception);
-            }
-        }
     }
 }

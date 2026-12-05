@@ -1,12 +1,11 @@
-@if (!auth()->check() || auth()->user()->role === 'customer')
-    @php($inCart = (int) $cartQuantities->get($product->id, 0))
-    <form method="post" action="{{ route('cart.change', $product) }}" class="card-action {{ $inCart ? 'in-cart' : '' }}">
+@if ($canUseCart)
+    <form method="post" action="{{ route('cart.change', $product) }}" class="card-action {{ $cartOptions[$product->id]['quantity'] ? 'in-cart' : '' }}">
         @csrf
-        @if ($inCart)
+        @if ($cartOptions[$product->id]['quantity'])
             <div class="card-quantity" aria-label="Товар в корзине">
                 <button class="cart-adjust" name="action" value="minus" aria-label="Уменьшить количество">−</button>
-                <span>В корзине {{ $inCart }}</span>
-                <button class="cart-adjust" name="action" value="add" aria-label="Добавить ещё" @disabled($inCart >= min($product->stock, \App\Services\Cart::MAX_QUANTITY))>+</button>
+                <span>В корзине {{ $cartOptions[$product->id]['quantity'] }}</span>
+                <button class="cart-adjust" name="action" value="add" aria-label="Добавить ещё" @disabled(!$cartOptions[$product->id]['canIncrease'])>+</button>
             </div>
             <button class="cart-clear" name="action" value="remove">Убрать из корзины</button>
         @else

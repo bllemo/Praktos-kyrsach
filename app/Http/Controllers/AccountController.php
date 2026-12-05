@@ -63,7 +63,13 @@ class AccountController extends Controller
     {
         $orders = Order::where('user_id', $request->user()->id)->with('items')->latest('id')->paginate(10);
 
-        return view('profile', ['orders' => $orders, 'balance' => $checkout->balance($request->user())]);
+        return view('profile', [
+            'account' => $request->user(),
+            'orders' => $orders,
+            'balance' => $checkout->balance($request->user()),
+            'orderLabels' => Order::STATES,
+            'deliveryMethods' => Checkout::METHODS,
+        ]);
     }
 
     public function update(Request $request)

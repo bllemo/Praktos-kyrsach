@@ -23,7 +23,7 @@
                 @endforeach
                 <label>Изображение
                     <select name="image" required>
-                        @foreach (\App\Models\Product::COVERS as $path => $label)
+                        @foreach ($covers as $path => $label)
                             <option value="{{ $path }}" @selected(old('image', $selection->cover()) === $path)>{{ $label }}</option>
                         @endforeach
                     </select>

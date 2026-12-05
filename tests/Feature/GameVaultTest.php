@@ -2,17 +2,13 @@
 
 namespace Tests\Feature;
 
-use App\Mail\OrderPlaced;
 use App\Models\Order;
 use App\Models\Product;
 use App\Models\User;
 use App\Services\Checkout;
-use Illuminate\Auth\Notifications\ResetPassword;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Mail;
-use Illuminate\Support\Facades\Notification;
-use Illuminate\Support\Facades\Password;
 use Illuminate\Support\Str;
 use Tests\TestCase;
 
@@ -65,7 +61,7 @@ class GameVaultTest extends TestCase
         $this->assertDatabaseCount('orders', 1);
         $this->assertSame(11, $product->refresh()->stock);
         $this->assertSame(45, app(Checkout::class)->balance($buyer));
-        Mail::assertSent(OrderPlaced::class);
+        Mail::assertNothingSent();
         $this->get(route('profile'))->assertOk()->assertSee('История заказов')->assertSee($product->name);
 
         $this->post(route('cart.change', $product), ['action' => 'add'])->assertSessionHasNoErrors();
@@ -83,10 +79,18 @@ class GameVaultTest extends TestCase
         $this->post(route('staff.orders.status', $order), ['status' => 'cancelled'])->assertForbidden();
         $manager = User::factory()->create(['role' => 'manager']);
         $this->actingAs($manager)->get(route('staff.catalog'))->assertForbidden();
-        $this->post(route('staff.orders.status', $order), ['status' => 'cancelled'])->assertSessionHasNoErrors();
-        $this->post(route('staff.orders.status', $order), ['status' => 'cancelled'])->assertSessionHasErrors('status');
+        $this->get(route('staff.orders'))->assertOk()->assertSee('Причина отмены')->assertDontSee('Отправить email');
+        $this->post(route('staff.orders.contact', $order), ['body' => 'Старый способ отправки'])->assertNotFound();
+        $this->post(route('staff.orders.status', $order), ['status' => 'cancelled'])->assertSessionHasErrors('cancellation_reason');
+        $this->assertSame('placed', $order->refresh()->status);
+        $cancel = ['status' => 'cancelled', 'cancellation_reason' => 'Игра недоступна на складе.'];
+        $this->post(route('staff.orders.status', $order), $cancel)->assertSessionHasNoErrors();
+        $this->post(route('staff.orders.status', $order), $cancel)->assertSessionHasErrors('status');
         $this->assertSame(45, app(Checkout::class)->balance($buyer));
         $this->assertSame(11, $product->refresh()->stock);
+        $this->actingAs($buyer)->get(route('profile'))->assertOk()->assertSee($cancel['cancellation_reason']);
+        $this->actingAs(User::factory()->create())->get(route('profile'))->assertOk()->assertDontSee($cancel['cancellation_reason']);
+        Mail::assertNothingSent();
     }
 
     public function test_visible_catalog_favorites_reviews_and_admin_moderation(): void
@@ -114,13 +118,17 @@ class GameVaultTest extends TestCase
 
     public function test_password_reset_link_is_sent_and_token_is_single_use(): void
     {
-        Notification::fake();
+        app()->setLocale('ru');
         $user = User::factory()->create();
         $this->post(route('password.email'), ['email' => $user->email])->assertSessionHasNoErrors();
-        Notification::assertSentTo($user, ResetPassword::class);
+        $messages = Mail::mailer('array')->getSymfonyTransport()->messages();
+        $this->assertCount(1, $messages);
+        $message = $messages->first()->getOriginalMessage();
+        $this->assertSame($user->email, $message->getTo()[0]->getAddress());
+        $this->assertSame('Сброс пароля GameVault', $message->getSubject());
+        $this->assertSame(1, preg_match('~/password/reset/([a-f0-9]+)\?email=~', $message->getTextBody(), $matches));
 
-        $token = Password::createToken($user);
-        $data = ['email' => $user->email, 'token' => $token, 'password' => 'Changed1234', 'password_confirmation' => 'Changed1234'];
+        $data = ['email' => $user->email, 'token' => $matches[1], 'password' => 'Changed1234', 'password_confirmation' => 'Changed1234'];
         $this->post(route('password.update'), $data)->assertRedirect(route('login'));
         $this->post(route('password.update'), $data)->assertSessionHasErrors('email');
         $this->post(route('login'), ['login' => $user->email, 'password' => 'Changed1234'])->assertRedirect(route('profile'));
@@ -144,7 +152,7 @@ class GameVaultTest extends TestCase
         $this->assertSoftDeleted($game);
         $this->get(route('item', $game))->assertNotFound()->assertSee('404');
         $order = Order::firstOrFail();
-        $this->post(route('staff.orders.status', $order), ['status' => 'cancelled'])->assertSessionHasNoErrors();
+        $this->post(route('staff.orders.status', $order), ['status' => 'cancelled', 'cancellation_reason' => 'Игра снята с продажи.'])->assertSessionHasNoErrors();
         $this->assertSame(12, Product::withTrashed()->findOrFail($game->id)->stock);
         $this->actingAs($customer)->get(route('profile'))->assertOk()->assertSee($game->name);
         $this->get(route('cart'))->assertOk()->assertSee('Позиция недоступна');

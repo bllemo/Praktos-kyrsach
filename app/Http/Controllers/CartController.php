@@ -25,11 +25,24 @@ class CartController extends Controller
                 $quoteError = $exception->getMessage();
             }
         }
+        $lines = $products->map(function (Product $product) use ($quantities, $cart): array {
+            $quantity = (int) $quantities[$product->id];
+
+            return [
+                'product' => $product,
+                'quantity' => $quantity,
+                'price' => $product->price * $quantity,
+                'visible' => $product->is_active && ! $product->trashed(),
+                'available' => $product->is_active && ! $product->trashed() && $product->stock >= $quantity,
+                'canIncrease' => $cart->canIncrease($product, $quantity),
+            ];
+        });
 
         return view('cart', [
-            'products' => $products, 'quantities' => $quantities, 'open' => $open,
-            'favoriteIds' => $request->user()?->favoriteProductIds() ?? [],
-            'subtotal' => $products->sum(fn ($product) => $product->price * $quantities[$product->id]),
+            'lines' => $lines, 'quantityTotal' => $quantities->sum(), 'open' => $open,
+            'favoriteSelections' => array_fill_keys($request->user()?->favoriteProductIds() ?? [], true),
+            'subtotal' => $lines->sum('price'),
+            'deliveryMethods' => Checkout::METHODS,
             'checkoutKey' => (string) Str::uuid(), 'quote' => $quote, 'quoteError' => $quoteError,
         ]);
     }

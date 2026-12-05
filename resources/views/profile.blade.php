@@ -2,7 +2,6 @@
 @section('title', 'Личный кабинет')
 @section('style', 'profile')
 @section('content')
-@php($account = auth()->user())
 <div class="account-page">
     <div class="breadcrumbs"><a href="{{ route('home') }}">Главная</a> » Личный кабинет</div>
     <section class="profile-header">
@@ -48,7 +47,7 @@
             <h2>История заказов</h2>
             @forelse ($orders as $order)
                 <article class="order-card">
-                    <div class="order-header"><h3 class="order-id">Заказ №{{ $order->id }}</h3><span class="order-status">{{ \App\Models\Order::STATES[$order->status] }}</span></div>
+                    <div class="order-header"><h3 class="order-id">Заказ №{{ $order->id }}</h3><span class="order-status">{{ $orderLabels[$order->status] }}</span></div>
                     <p class="order-date">{{ $order->created_at->format('d.m.Y H:i') }} · Демонстрационный заказ</p>
                     @include('partials.order')
                 </article>

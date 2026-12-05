@@ -826,8 +826,8 @@
         <mxCell id="23" value="" edge="1" parent="1" source="13" target="15" style="html=1;rounded=0;strokeColor=#9b4545;strokeWidth=1.6;endArrow=block;endFill=1;dashed=0;exitX=1.0;exitY=0.4915254237288136;entryX=0.0;entryY=0.4915254237288136;exitPerimeter=0;entryPerimeter=0;">
           <mxGeometry as="geometry" relative="1" />
         </mxCell>
-        <mxCell id="24" value="Отмена заказа" vertex="1" parent="1" style="rounded=0;absoluteArcSize=1;arcSize=0;html=1;whiteSpace=wrap;fillColor=none;strokeColor=none;fontFamily=Arial;fontSize=13;fontColor=#9b4545;fontStyle=0;align=center;verticalAlign=middle;spacing=4;dashed=0;">
-          <mxGeometry as="geometry" x="618" y="338" width="127" height="23" />
+        <mxCell id="24" value="Отмена с указанием причины" vertex="1" parent="1" style="rounded=0;absoluteArcSize=1;arcSize=0;html=1;whiteSpace=wrap;fillColor=none;strokeColor=none;fontFamily=Arial;fontSize=13;fontColor=#9b4545;fontStyle=0;align=center;verticalAlign=middle;spacing=4;dashed=0;">
+          <mxGeometry as="geometry" x="570" y="338" width="210" height="23" />
         </mxCell>
         <mxCell id="25" value="" vertex="1" parent="1" style="ellipse;html=1;whiteSpace=wrap;fillColor=#ffffff;strokeColor=#21395f;fontFamily=Arial;fontSize=15;fontColor=#18243a;fontStyle=0;align=center;verticalAlign=middle;spacing=4;dashed=0;">
           <mxGeometry as="geometry" x="749" y="541" width="20" height="20" />
@@ -1129,7 +1129,7 @@
       </root>
     </mxGraphModel>
   </diagram>
-  <diagram id="sheet-6" name="06 История и связь">
+  <diagram id="sheet-6" name="06 История и отмена">
     <mxGraphModel grid="1" gridSize="10" guides="1" tooltips="1" connect="1" arrows="1" fold="1" page="1" pageScale="1" pageWidth="1430" pageHeight="710" background="#ffffff" math="0" shadow="0">
       <root>
         <mxCell id="0" />
@@ -1137,10 +1137,10 @@
         <mxCell id="2" value="" vertex="1" parent="1" style="rounded=1;absoluteArcSize=1;arcSize=12;html=1;whiteSpace=wrap;fillColor=#21395f;strokeColor=#21395f;fontFamily=Arial;fontSize=15;fontColor=#18243a;fontStyle=0;align=center;verticalAlign=middle;spacing=4;dashed=0;">
           <mxGeometry as="geometry" x="32" y="24" width="1366" height="82" />
         </mxCell>
-        <mxCell id="3" value="GameVault · История и связь по заказу" vertex="1" parent="1" style="rounded=0;absoluteArcSize=1;arcSize=0;html=1;whiteSpace=wrap;fillColor=none;strokeColor=none;fontFamily=Arial;fontSize=28;fontColor=#ffffff;fontStyle=1;align=left;verticalAlign=middle;spacing=4;dashed=0;">
+        <mxCell id="3" value="GameVault · История и отмена заказа" vertex="1" parent="1" style="rounded=0;absoluteArcSize=1;arcSize=0;html=1;whiteSpace=wrap;fillColor=none;strokeColor=none;fontFamily=Arial;fontSize=28;fontColor=#ffffff;fontStyle=1;align=left;verticalAlign=middle;spacing=4;dashed=0;">
           <mxGeometry as="geometry" x="52" y="35" width="1326" height="35" />
         </mxCell>
-        <mxCell id="4" value="Заказ в кабинете покупателя и связь с клиентом" vertex="1" parent="1" style="rounded=0;absoluteArcSize=1;arcSize=0;html=1;whiteSpace=wrap;fillColor=none;strokeColor=none;fontFamily=Arial;fontSize=14;fontColor=#e3edff;fontStyle=0;align=left;verticalAlign=middle;spacing=4;dashed=0;">
+        <mxCell id="4" value="Сведения о заказе в личном кабинете покупателя" vertex="1" parent="1" style="rounded=0;absoluteArcSize=1;arcSize=0;html=1;whiteSpace=wrap;fillColor=none;strokeColor=none;fontFamily=Arial;fontSize=14;fontColor=#e3edff;fontStyle=0;align=left;verticalAlign=middle;spacing=4;dashed=0;">
           <mxGeometry as="geometry" x="52" y="73" width="1326" height="20" />
         </mxCell>
         <mxCell id="5" value="" vertex="1" parent="1" style="rounded=1;absoluteArcSize=1;arcSize=8;html=1;whiteSpace=wrap;fillColor=#f8faff;strokeColor=#c7d4e5;fontFamily=Arial;fontSize=15;fontColor=#18243a;fontStyle=0;align=center;verticalAlign=middle;spacing=4;dashed=0;">
@@ -1173,7 +1173,7 @@
         <mxCell id="14" value="" edge="1" parent="1" source="11" target="13" style="html=1;rounded=0;strokeColor=#284d87;strokeWidth=1.6;endArrow=block;endFill=1;dashed=0;exitX=0.49920760697305866;exitY=1.0;entryX=0.49920760697305866;entryY=0.0;exitPerimeter=0;entryPerimeter=0;">
           <mxGeometry as="geometry" relative="1" />
         </mxCell>
-        <mxCell id="15" value="Показать состав, сумму, баллы&lt;br&gt;и текущий статус заказа" vertex="1" parent="1" style="rounded=1;absoluteArcSize=1;arcSize=8;html=1;whiteSpace=wrap;fillColor=#e5f5ee;strokeColor=#94a6bf;fontFamily=Arial;fontSize=15;fontColor=#18243a;fontStyle=0;align=center;verticalAlign=middle;spacing=4;dashed=0;">
+        <mxCell id="15" value="Показать заказ и причину,&lt;br&gt;если менеджер его отменил" vertex="1" parent="1" style="rounded=1;absoluteArcSize=1;arcSize=8;html=1;whiteSpace=wrap;fillColor=#e5f5ee;strokeColor=#94a6bf;fontFamily=Arial;fontSize=15;fontColor=#18243a;fontStyle=0;align=center;verticalAlign=middle;spacing=4;dashed=0;">
           <mxGeometry as="geometry" x="52" y="451" width="631" height="52" />
         </mxCell>
         <mxCell id="16" value="" edge="1" parent="1" source="13" target="15" style="html=1;rounded=0;strokeColor=#284d87;strokeWidth=1.6;endArrow=block;endFill=1;dashed=0;exitX=0.49920760697305866;exitY=1.0;entryX=0.49920760697305866;entryY=0.0;exitPerimeter=0;entryPerimeter=0;">
@@ -1191,7 +1191,7 @@
         <mxCell id="20" value="" vertex="1" parent="1" style="rounded=1;absoluteArcSize=1;arcSize=8;html=1;whiteSpace=wrap;fillColor=#f8faff;strokeColor=#c7d4e5;fontFamily=Arial;fontSize=15;fontColor=#18243a;fontStyle=0;align=center;verticalAlign=middle;spacing=4;dashed=0;">
           <mxGeometry as="geometry" x="727" y="124" width="671" height="505" />
         </mxCell>
-        <mxCell id="21" value="Связь с покупателем" vertex="1" parent="1" style="rounded=0;absoluteArcSize=1;arcSize=0;html=1;whiteSpace=wrap;fillColor=none;strokeColor=none;fontFamily=Arial;fontSize=18;fontColor=#21395f;fontStyle=1;align=left;verticalAlign=middle;spacing=4;dashed=0;">
+        <mxCell id="21" value="Отмена заказа" vertex="1" parent="1" style="rounded=0;absoluteArcSize=1;arcSize=0;html=1;whiteSpace=wrap;fillColor=none;strokeColor=none;fontFamily=Arial;fontSize=18;fontColor=#21395f;fontStyle=1;align=left;verticalAlign=middle;spacing=4;dashed=0;">
           <mxGeometry as="geometry" x="741" y="134" width="643" height="27" />
         </mxCell>
         <mxCell id="22" value="Менеджер или администратор" vertex="1" parent="1" style="rounded=0;absoluteArcSize=1;arcSize=0;html=1;whiteSpace=wrap;fillColor=none;strokeColor=none;fontFamily=Arial;fontSize=13;fontColor=#465671;fontStyle=0;align=left;verticalAlign=middle;spacing=4;dashed=0;">
@@ -1200,25 +1200,25 @@
         <mxCell id="23" value="" vertex="1" parent="1" style="ellipse;html=1;whiteSpace=wrap;fillColor=#21395f;strokeColor=#21395f;fontFamily=Arial;fontSize=15;fontColor=#18243a;fontStyle=0;align=center;verticalAlign=middle;spacing=4;dashed=0;">
           <mxGeometry as="geometry" x="924" y="194" width="14" height="14" />
         </mxCell>
-        <mxCell id="24" value="Открыть заказ и проверить контакты" vertex="1" parent="1" style="rounded=1;absoluteArcSize=1;arcSize=8;html=1;whiteSpace=wrap;fillColor=#ffffff;strokeColor=#94a6bf;fontFamily=Arial;fontSize=15;fontColor=#18243a;fontStyle=0;align=center;verticalAlign=middle;spacing=4;dashed=0;">
+        <mxCell id="24" value="Открыть заказ и выбрать отмену" vertex="1" parent="1" style="rounded=1;absoluteArcSize=1;arcSize=8;html=1;whiteSpace=wrap;fillColor=#ffffff;strokeColor=#94a6bf;fontFamily=Arial;fontSize=15;fontColor=#18243a;fontStyle=0;align=center;verticalAlign=middle;spacing=4;dashed=0;">
           <mxGeometry as="geometry" x="747" y="223" width="369" height="52" />
         </mxCell>
         <mxCell id="25" value="" edge="1" parent="1" source="23" target="24" style="html=1;rounded=0;strokeColor=#284d87;strokeWidth=1.6;endArrow=block;endFill=1;dashed=0;exitX=0.5;exitY=1.0;entryX=0.4986449864498645;entryY=0.0;exitPerimeter=0;entryPerimeter=0;">
           <mxGeometry as="geometry" relative="1" />
         </mxCell>
-        <mxCell id="26" value="Подготовить сообщение по заказу" vertex="1" parent="1" style="rounded=1;absoluteArcSize=1;arcSize=8;html=1;whiteSpace=wrap;fillColor=#ffffff;strokeColor=#94a6bf;fontFamily=Arial;fontSize=15;fontColor=#18243a;fontStyle=0;align=center;verticalAlign=middle;spacing=4;dashed=0;">
+        <mxCell id="26" value="Ввести причину отмены" vertex="1" parent="1" style="rounded=1;absoluteArcSize=1;arcSize=8;html=1;whiteSpace=wrap;fillColor=#ffffff;strokeColor=#94a6bf;fontFamily=Arial;fontSize=15;fontColor=#18243a;fontStyle=0;align=center;verticalAlign=middle;spacing=4;dashed=0;">
           <mxGeometry as="geometry" x="747" y="299" width="369" height="52" />
         </mxCell>
         <mxCell id="27" value="" edge="1" parent="1" source="24" target="26" style="html=1;rounded=0;strokeColor=#284d87;strokeWidth=1.6;endArrow=block;endFill=1;dashed=0;exitX=0.4986449864498645;exitY=1.0;entryX=0.4986449864498645;entryY=0.0;exitPerimeter=0;entryPerimeter=0;">
           <mxGeometry as="geometry" relative="1" />
         </mxCell>
-        <mxCell id="28" value="Отправить уведомление на email" vertex="1" parent="1" style="rounded=1;absoluteArcSize=1;arcSize=8;html=1;whiteSpace=wrap;fillColor=#ffffff;strokeColor=#94a6bf;fontFamily=Arial;fontSize=15;fontColor=#18243a;fontStyle=0;align=center;verticalAlign=middle;spacing=4;dashed=0;">
+        <mxCell id="28" value="Проверить статус и причину" vertex="1" parent="1" style="rounded=1;absoluteArcSize=1;arcSize=8;html=1;whiteSpace=wrap;fillColor=#ffffff;strokeColor=#94a6bf;fontFamily=Arial;fontSize=15;fontColor=#18243a;fontStyle=0;align=center;verticalAlign=middle;spacing=4;dashed=0;">
           <mxGeometry as="geometry" x="747" y="375" width="369" height="52" />
         </mxCell>
         <mxCell id="29" value="" edge="1" parent="1" source="26" target="28" style="html=1;rounded=0;strokeColor=#284d87;strokeWidth=1.6;endArrow=block;endFill=1;dashed=0;exitX=0.4986449864498645;exitY=1.0;entryX=0.4986449864498645;entryY=0.0;exitPerimeter=0;entryPerimeter=0;">
           <mxGeometry as="geometry" relative="1" />
         </mxCell>
-        <mxCell id="30" value="Показать результат отправки" vertex="1" parent="1" style="rounded=1;absoluteArcSize=1;arcSize=8;html=1;whiteSpace=wrap;fillColor=#e5f5ee;strokeColor=#94a6bf;fontFamily=Arial;fontSize=15;fontColor=#18243a;fontStyle=0;align=center;verticalAlign=middle;spacing=4;dashed=0;">
+        <mxCell id="30" value="Сохранить отмену и причину" vertex="1" parent="1" style="rounded=1;absoluteArcSize=1;arcSize=8;html=1;whiteSpace=wrap;fillColor=#e5f5ee;strokeColor=#94a6bf;fontFamily=Arial;fontSize=15;fontColor=#18243a;fontStyle=0;align=center;verticalAlign=middle;spacing=4;dashed=0;">
           <mxGeometry as="geometry" x="747" y="451" width="369" height="52" />
         </mxCell>
         <mxCell id="31" value="" edge="1" parent="1" source="28" target="30" style="html=1;rounded=0;strokeColor=#284d87;strokeWidth=1.6;endArrow=block;endFill=1;dashed=0;exitX=0.4986449864498645;exitY=1.0;entryX=0.4986449864498645;entryY=0.0;exitPerimeter=0;entryPerimeter=0;">
@@ -1233,7 +1233,7 @@
         <mxCell id="34" value="" edge="1" parent="1" source="30" target="32" style="html=1;rounded=0;strokeColor=#284d87;strokeWidth=1.6;endArrow=block;endFill=1;dashed=0;exitX=0.4986449864498645;exitY=1.0;entryX=0.5;entryY=0.0;exitPerimeter=0;entryPerimeter=0;">
           <mxGeometry as="geometry" relative="1" />
         </mxCell>
-        <mxCell id="35" value="Ошибка доставки письма" vertex="1" parent="1" style="rounded=1;absoluteArcSize=1;arcSize=8;html=1;whiteSpace=wrap;fillColor=#fff0f0;strokeColor=#ce9393;fontFamily=Arial;fontSize=13;fontColor=#18243a;fontStyle=0;align=center;verticalAlign=middle;spacing=4;dashed=0;">
+        <mxCell id="35" value="Показать причину отказа" vertex="1" parent="1" style="rounded=1;absoluteArcSize=1;arcSize=8;html=1;whiteSpace=wrap;fillColor=#fff0f0;strokeColor=#ce9393;fontFamily=Arial;fontSize=13;fontColor=#18243a;fontStyle=0;align=center;verticalAlign=middle;spacing=4;dashed=0;">
           <mxGeometry as="geometry" x="1142" y="375" width="240" height="52" />
         </mxCell>
         <mxCell id="36" value="" edge="1" parent="1" source="28" target="35" style="html=1;rounded=0;strokeColor=#9b4545;strokeWidth=1.6;endArrow=block;endFill=1;dashed=0;exitX=1.0;exitY=0.5;entryX=0.0;entryY=0.5;exitPerimeter=0;entryPerimeter=0;">

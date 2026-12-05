@@ -9,38 +9,50 @@ use App\Models\Promocode;
 use App\Models\Review;
 use App\Models\User;
 use App\Services\Checkout;
+use Illuminate\Contracts\View\View;
+use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
-use Illuminate\Support\Facades\Mail;
 use Illuminate\Support\Str;
 use Illuminate\Validation\Rule;
 
 class StaffController extends Controller
 {
-    public function orders()
+    public function orders(): View
     {
         $orders = Order::with('user', 'items')->latest('id')->paginate(15);
         $stocks = Product::orderBy('stock')->limit(15)->get();
         $totals = Order::where('status', 'completed')->selectRaw('count(*) as completed, coalesce(sum(total),0) as revenue')->first();
 
-        return view('staff.orders', compact('orders', 'stocks', 'totals'));
+        $actions = $orders->getCollection()->mapWithKeys(function (Order $order): array {
+            $transitions = Order::TRANSITIONS[$order->status];
+
+            return [$order->id => [
+                'options' => array_intersect_key(Order::STATES, array_flip(array_diff($transitions, ['cancelled']))),
+                'canCancel' => in_array('cancelled', $transitions, true),
+            ]];
+        });
+
+        return view('staff.orders', [
+            ...compact('orders', 'stocks', 'totals', 'actions'),
+            'orderLabels' => Order::STATES,
+            'deliveryMethods' => Checkout::METHODS,
+        ]);
     }
 
-    public function status(Request $request, Order $order, Checkout $checkout)
+    public function status(Request $request, Order $order, Checkout $checkout): RedirectResponse
     {
-        $data = $request->validate(['status' => 'required|in:processing,completed,cancelled']);
-        $checkout->updateStatus($order, $data['status']);
+        $data = $request->validate([
+            'status' => 'required|in:processing,completed,cancelled',
+            'cancellation_reason' => 'exclude_unless:status,cancelled|required|string|max:500',
+        ], ['cancellation_reason.required' => 'Укажите причину отмены заказа.']);
+        $checkout->updateStatus($order, $data['status'], $data['cancellation_reason'] ?? null);
 
         return back()->with('status', 'Статус заказа обновлён.');
     }
 
-    public function contact(Request $request, Order $order)
+    public function contact(): never
     {
-        $data = $request->validate(['body' => 'required|string|max:2000']);
-        Mail::raw($data['body'], fn ($message) => $message->to($order->user->email)->subject('GameVault · заказ №'.$order->id));
-
-        return back()->with('status', config('mail.default') === 'log'
-            ? 'Локальный режим. Письмо записано в журнал GameVault.'
-            : 'Письмо передано почтовому серверу.');
+        abort(404);
     }
 
     public function catalog(Request $request)
@@ -48,6 +60,7 @@ class StaffController extends Controller
         return view('staff.catalog', [
             'products' => Product::with('category')->orderByDesc('id')->paginate(15),
             'categories' => Category::orderBy('name')->get(),
+            'covers' => Product::COVERS,
             'selection' => $request->filled('product') ? Product::findOrFail($request->integer('product')) : new Product,
         ]);
     }
@@ -91,7 +104,7 @@ class StaffController extends Controller
     {
         return view('staff.controls', [
             'accounts' => User::orderBy('id')->paginate(15, pageName: 'accounts'),
-            'promocodes' => Promocode::orderByDesc('id')->get(),
+            'promoForms' => Promocode::orderByDesc('id')->get()->concat([new Promocode]),
             'reviews' => Review::with(['user', 'product'])->latest('id')->paginate(10, pageName: 'reviews'),
         ]);
     }

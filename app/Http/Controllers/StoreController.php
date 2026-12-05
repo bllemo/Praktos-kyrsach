@@ -19,7 +19,7 @@ class StoreController extends Controller
 
         return view('index', [
             'featured' => $products->first(), 'products' => $products->slice(1),
-            ...$this->viewerData($request),
+            ...$this->viewerData($request, $products),
         ]);
     }
 
@@ -60,10 +60,12 @@ class StoreController extends Controller
             default => $products->latest('id'),
         };
 
+        $page = $products->orderBy('id')->paginate(12)->withQueryString();
+
         return view('catalog', [
-            'products' => $products->orderBy('id')->paginate(12)->withQueryString(),
+            'products' => $page,
             'categories' => Category::orderBy('name')->get(),
-            'filters' => $filters, ...$this->viewerData($request),
+            'filters' => $filters, ...$this->viewerData($request, $page),
         ]);
     }
 
@@ -76,15 +78,15 @@ class StoreController extends Controller
             ? Review::where('product_id', $product->id)->where('user_id', $request->user()->id)->first()
             : null;
 
-        return view('item', ['product' => $product, 'reviews' => $reviews, 'ownReview' => $ownReview, ...$this->viewerData($request)]);
+        return view('item', ['product' => $product, 'reviews' => $reviews, 'ownReview' => $ownReview, ...$this->viewerData($request, [$product])]);
     }
 
     public function favorites(Request $request)
     {
-        $viewer = $this->viewerData($request);
-        $products = $this->visible()->whereKey($viewer['favoriteIds'])->orderBy('id')->paginate(12);
+        $favoriteIds = $request->user()->favoriteProductIds();
+        $products = $this->visible()->whereKey($favoriteIds)->orderBy('id')->paginate(12);
 
-        return view('favorite', ['products' => $products, ...$viewer]);
+        return view('favorite', ['products' => $products, ...$this->viewerData($request, $products, $favoriteIds)]);
     }
 
     public function favorite(Request $request, Product $product)
@@ -117,11 +119,22 @@ class StoreController extends Controller
         return Product::where('is_active', true)->with('category')->withAvg('reviews', 'rating');
     }
 
-    private function viewerData(Request $request): array
+    private function viewerData(Request $request, iterable $products, ?array $favoriteIds = null): array
     {
+        $cartQuantities = $this->cart->quantities($request);
+        $cartOptions = [];
+        foreach ($products as $product) {
+            $quantity = (int) $cartQuantities->get($product->id, 0);
+            $cartOptions[$product->id] = [
+                'quantity' => $quantity,
+                'canIncrease' => $this->cart->canIncrease($product, $quantity),
+            ];
+        }
+
         return [
-            'favoriteIds' => $request->user()?->favoriteProductIds() ?? [],
-            'cartQuantities' => $this->cart->quantities($request),
+            'favoriteSelections' => array_fill_keys($favoriteIds ?? $request->user()?->favoriteProductIds() ?? [], true),
+            'cartOptions' => $cartOptions,
+            'canUseCart' => ! $request->user() || $request->user()->role === 'customer',
         ];
     }
 }
